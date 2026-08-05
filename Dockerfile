@@ -2,11 +2,10 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-# Prisma's native engines need OpenSSL in Alpine-based images. The DATABASE_URL
-# is a build-time placeholder so `prisma generate` can validate the schema; the
-# runtime value is provided by compose.yaml or .env.
+# Prisma's native engines need OpenSSL in Alpine-based images. Prisma Client
+# generation intentionally runs at container startup in compose.yaml, not during
+# image build, so it uses the runtime DATABASE_URL and cannot break the build.
 RUN apk add --no-cache libc6-compat openssl && corepack enable
-ENV DATABASE_URL="postgresql://postgres:postgres@localhost:5432/vereins_tool?schema=public"
 
 COPY package.json pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
@@ -17,7 +16,6 @@ COPY packages/config/package.json packages/config/package.json
 RUN pnpm install --no-frozen-lockfile
 
 COPY . .
-RUN pnpm --filter @vereins-tool/db prisma:generate
 
 EXPOSE 3000
 CMD ["pnpm", "dev"]

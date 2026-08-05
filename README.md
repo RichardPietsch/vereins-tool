@@ -18,7 +18,7 @@ Docker Desktop:
 cp .env.example .env
 docker compose up --build
 ```
-Der Build setzt für `prisma generate` eine lokale Dummy-`DATABASE_URL`; zur Laufzeit überschreibt Compose diese mit der PostgreSQL-Verbindung zum `db`-Service. URLs: Webanwendung http://localhost:3000, Mailpit http://localhost:8025. Details stehen in `docs/development/local-setup.md`.
+Der Docker-Build führt kein `prisma generate` mehr aus. Stattdessen generieren `migrate` und `web` den Prisma Client beim Containerstart mit der Runtime-`DATABASE_URL` aus Compose. URLs: Webanwendung http://localhost:3000, Mailpit http://localhost:8025. Details stehen in `docs/development/local-setup.md`.
 
 ## Demo-Zugänge
 Alle nutzen ausschließlich lokal dokumentierte Demo-Passwörter: `DemoPasswort!2026`.

@@ -22,8 +22,8 @@ Compose startet danach:
 
 1. `db`: PostgreSQL 16 mit persistentem Volume `postgres-data`.
 2. `mailpit`: lokale Mailbox unter http://localhost:8025.
-3. `migrate`: führt Prisma-Client-Generierung, Migration/Schema-Sync und idempotente Seeds aus.
-4. `web`: startet die Next.js-App unter http://localhost:3000.
+3. `migrate`: generiert den Prisma Client mit Runtime-`DATABASE_URL`, führt Migration/Schema-Sync aus und legt idempotente Seeds an.
+4. `web`: generiert den Prisma Client ebenfalls beim Start und startet die Next.js-App unter http://localhost:3000.
 
 Wichtige Einstiegsrouten:
 
@@ -58,7 +58,7 @@ Container stoppen und lokale Demo-Datenbank löschen:
 docker compose down -v
 ```
 
-Nach Änderungen am Dockerfile oder an Abhängigkeiten neu bauen:
+Nach Änderungen am Dockerfile oder an Abhängigkeiten neu bauen. Wenn der vorherige Build bei `prisma generate` hängen blieb, ist kein zusätzlicher Cleanup nötig, weil dieser Schritt nicht mehr im Dockerfile läuft:
 
 ```bash
 docker compose build --no-cache web migrate
