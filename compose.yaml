@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: vereins_tool }
+    ports: ["5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d vereins_tool"], interval: 5s, timeout: 5s, retries: 20 }
+  mailpit:
+    image: axllent/mailpit:v1.20
+    ports: ["8025:8025", "1025:1025"]
+  migrate:
+    build: .
+    command: sh -c "pnpm --dir packages/db run prisma:validate && pnpm --dir packages/db run prisma:generate && pnpm --dir packages/db run db:migrate && pnpm --dir packages/db run db:seed"
+    environment: { DATABASE_URL: postgresql://postgres:postgres@db:5432/vereins_tool?schema=public }
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    build: .
+    command: sh -c "pnpm --dir packages/db run prisma:generate && pnpm dev"
+    environment: { DATABASE_URL: postgresql://postgres:postgres@db:5432/vereins_tool?schema=public, AUTH_SECRET: dev-only-change-me, AUTH_URL: http://localhost:3000, CHOKIDAR_USEPOLLING: "true", WATCHPACK_POLLING: "true" }
+    ports: ["3000:3000"]
+    volumes:
+      - .:/app
+      # The source bind mount hides the workspace node_modules directories that
+      # pnpm created in the image. Dedicated volumes copy those directories from
+      # the image on first use while keeping source-code hot reload enabled.
+      - root-node-modules:/app/node_modules
+      - web-node-modules:/app/apps/web/node_modules
+      - db-node-modules:/app/packages/db/node_modules
+      - domain-node-modules:/app/packages/domain/node_modules
+      - ui-node-modules:/app/packages/ui/node_modules
+      - config-node-modules:/app/packages/config/node_modules
+    depends_on: { db: { condition: service_healthy }, migrate: { condition: service_completed_successfully }, mailpit: { condition: service_started } }
+volumes:
+  postgres-data: {}
+  root-node-modules: {}
+  web-node-modules: {}
+  db-node-modules: {}
+  domain-node-modules: {}
+  ui-node-modules: {}
+  config-node-modules: {}
