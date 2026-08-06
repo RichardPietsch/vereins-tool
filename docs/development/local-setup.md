@@ -22,7 +22,7 @@ Compose startet danach:
 
 1. `db`: PostgreSQL 16 mit persistentem Volume `postgres-data`.
 2. `mailpit`: lokale Mailbox unter http://localhost:8025.
-3. `migrate`: wechselt mit `pnpm --dir packages/db run ...` in das DB-Paket, generiert den Prisma Client mit Runtime-`DATABASE_URL`, führt Migration/Schema-Sync aus und legt idempotente Seeds an.
+3. `migrate`: wechselt mit `pnpm --dir packages/db run ...` in das DB-Paket, validiert das Prisma-Schema, generiert den Prisma Client mit Runtime-`DATABASE_URL`, führt Migration/Schema-Sync aus und legt idempotente Seeds an.
 4. `web`: generiert den Prisma Client ebenfalls mit `pnpm --dir packages/db run prisma:generate` beim Start und startet die Next.js-App unter http://localhost:3000.
 
 Wichtige Einstiegsrouten:
@@ -63,6 +63,14 @@ Nach Änderungen am Dockerfile oder an Abhängigkeiten neu bauen. Wenn vorher ei
 ```bash
 docker compose build --no-cache web migrate
 ```
+
+Danach den vollständigen Stack mit frisch erzeugten Containern starten:
+
+```bash
+docker compose up --force-recreate
+```
+
+Der frühere Fehler `P1012: This line is invalid` entstand durch Ein-Zeilen-Blöcke im Prisma-Schema. Prisma erwartet die Eigenschaften von `datasource`, Enums und Models als einzelne Schemazeilen. Das Schema ist nun im regulären Prisma-Format aufgebaut; `migrate` prüft es vor der Client-Generierung explizit. Bei einem Checkout, der noch den alten Fehler zeigt, zuerst sicherstellen, dass die aktuelle Version von `packages/db/prisma/schema.prisma` vorliegt, und anschließend den No-Cache-Neubau ausführen.
 
 ## Lokale Entwicklung ohne Docker
 

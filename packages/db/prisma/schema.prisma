@@ -2,38 +2,399 @@ generator client {
   provider      = "prisma-client-js"
   binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
 }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
-enum TenantStatus { DRAFT PRECONFIGURING READY_FOR_INVITATION INVITED ONBOARDING ACTIVE SUSPENDED ARCHIVED }
-enum OrganizationUnitType { ROOT BOARD OFFICE SECTION TEAM GROUP PROJECT LOCATION }
-enum OnboardingTaskStatus { OPEN IN_PROGRESS DONE BLOCKED }
-model User { id String @id @default(cuid()) email String @unique name String? passwordHash String createdAt DateTime @default(now()) operatorMemberships OperatorMembership[] tenantMemberships TenantMembership[] sessions Session[] accounts Account[] }
-model Account { id String @id @default(cuid()) userId String provider String providerAccountId String user User @relation(fields:[userId],references:[id],onDelete:Cascade) @@unique([provider,providerAccountId]) }
-model Session { id String @id @default(cuid()) sessionToken String @unique userId String expires DateTime user User @relation(fields:[userId],references:[id],onDelete:Cascade) }
-model OperatorMembership { id String @id @default(cuid()) userId String role String user User @relation(fields:[userId],references:[id]) @@unique([userId,role]) }
-model TenantMembership { id String @id @default(cuid()) userId String tenantId String personId String? role String user User @relation(fields:[userId],references:[id]) tenant Tenant @relation(fields:[tenantId],references:[id]) @@unique([userId,tenantId,role]) @@index([tenantId]) }
-model CustomerAccount { id String @id @default(cuid()) customerNumber String @unique name String status String packageName String createdAt DateTime @default(now()) updatedAt DateTime @updatedAt tenants Tenant[] contacts CustomerContact[] subscriptions Subscription[] }
-model CustomerContact { id String @id @default(cuid()) customerId String name String email String role String customer CustomerAccount @relation(fields:[customerId],references:[id]) }
-model Subscription { id String @id @default(cuid()) customerId String packageName String status String customer CustomerAccount @relation(fields:[customerId],references:[id]) entitlements Entitlement[] }
-model Entitlement { id String @id @default(cuid()) subscriptionId String key String subscription Subscription @relation(fields:[subscriptionId],references:[id]) @@unique([subscriptionId,key]) }
-model Tenant { id String @id @default(cuid()) customerId String slug String @unique name String status TenantStatus memberCount Int profile Json templateKey String? templateVersion Int? createdAt DateTime @default(now()) updatedAt DateTime @updatedAt customer CustomerAccount @relation(fields:[customerId],references:[id]) organizationUnits OrganizationUnit[] tenantCapabilities TenantCapability[] overrides ConfigurationOverride[] snapshots ConfigurationSnapshot[] onboardingPlans OnboardingPlan[] invitations Invitation[] auditEvents AuditEvent[] memberships TenantMembership[] roleDefinitions RoleDefinition[] roleAssignments RoleAssignment[] people Person[] affiliations Affiliation[] @@index([customerId,status]) }
-model Organization { id String @id @default(cuid()) tenantId String name String }
-model OrganizationUnit { id String @id @default(cuid()) tenantId String parentId String? name String type OrganizationUnitType activityType String? tenant Tenant @relation(fields:[tenantId],references:[id]) parent OrganizationUnit? @relation("OrgTree",fields:[parentId],references:[id],onDelete:Restrict,onUpdate:NoAction) children OrganizationUnit[] @relation("OrgTree") @@unique([tenantId,parentId,name]) @@index([tenantId,type]) }
-model Affiliation { id String @id @default(cuid()) tenantId String name String kind String tenant Tenant @relation(fields:[tenantId],references:[id]) }
-model Person { id String @id @default(cuid()) tenantId String displayName String email String? tenant Tenant @relation(fields:[tenantId],references:[id]) memberships Membership[] @@unique([tenantId,email]) }
-model Membership { id String @id @default(cuid()) tenantId String personId String memberNumber String? status String person Person @relation(fields:[personId],references:[id]) @@unique([tenantId,memberNumber]) }
-model RoleDefinition { id String @id @default(cuid()) tenantId String key String name String permissions String[] tenant Tenant @relation(fields:[tenantId],references:[id]) @@unique([tenantId,key]) }
-model RoleAssignment { id String @id @default(cuid()) tenantId String roleDefinitionId String personId String? scopeType String scopeId String? validFrom DateTime? validTo DateTime? tenant Tenant @relation(fields:[tenantId],references:[id]) roleDefinition RoleDefinition @relation(fields:[roleDefinitionId],references:[id]) }
-model DelegationGrant { id String @id @default(cuid()) tenantId String grantorPersonId String granteePersonId String permission String scopeType String scopeId String? validUntil DateTime }
-model CapabilityDefinition { id String @id name String category String version String description String }
-model CapabilityDependency { id String @id @default(cuid()) capabilityId String dependsOnCapabilityId String @@unique([capabilityId,dependsOnCapabilityId]) }
-model ConfigurationTemplate { id String @id @default(cuid()) key String @unique name String versions ConfigurationTemplateVersion[] }
-model ConfigurationTemplateVersion { id String @id @default(cuid()) templateId String version Int notes String template ConfigurationTemplate @relation(fields:[templateId],references:[id]) capabilities TemplateCapability[] @@unique([templateId,version]) }
-model TemplateCapability { id String @id @default(cuid()) templateVersionId String capabilityId String status String templateVersion ConfigurationTemplateVersion @relation(fields:[templateVersionId],references:[id]) @@unique([templateVersionId,capabilityId]) }
-model TenantCapability { id String @id @default(cuid()) tenantId String capabilityId String status String source String scopeOrgUnitId String? reason String tenant Tenant @relation(fields:[tenantId],references:[id]) @@unique([tenantId,capabilityId,scopeOrgUnitId]) @@index([tenantId,status]) }
-model ConfigurationOverride { id String @id @default(cuid()) tenantId String capabilityId String status String source String reason String createdAt DateTime @default(now()) tenant Tenant @relation(fields:[tenantId],references:[id]) }
-model ConfigurationSnapshot { id String @id @default(cuid()) tenantId String templateKey String templateVersion Int resolved Json createdAt DateTime @default(now()) tenant Tenant @relation(fields:[tenantId],references:[id]) }
-model OnboardingPlan { id String @id @default(cuid()) tenantId String title String status String tenant Tenant @relation(fields:[tenantId],references:[id]) tasks OnboardingTask[] }
-model OnboardingTask { id String @id @default(cuid()) planId String title String description String status OnboardingTaskStatus responsibleRole String required Boolean sortOrder Int effortMinutes Int dependencies String[] plan OnboardingPlan @relation(fields:[planId],references:[id]) }
-model Invitation { id String @id @default(cuid()) tenantId String email String role String status String token String @unique createdAt DateTime @default(now()) tenant Tenant @relation(fields:[tenantId],references:[id]) }
-model AuditEvent { id String @id @default(cuid()) tenantId String? actorUserId String? type String message String metadata Json createdAt DateTime @default(now()) tenant Tenant? @relation(fields:[tenantId],references:[id]) @@index([tenantId,createdAt]) }
-model OutboxEvent { id String @id @default(cuid()) tenantId String? type String payload Json processedAt DateTime? createdAt DateTime @default(now()) }
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TenantStatus {
+  DRAFT
+  PRECONFIGURING
+  READY_FOR_INVITATION
+  INVITED
+  ONBOARDING
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum OrganizationUnitType {
+  ROOT
+  BOARD
+  OFFICE
+  SECTION
+  TEAM
+  GROUP
+  PROJECT
+  LOCATION
+}
+
+enum OnboardingTaskStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+  BLOCKED
+}
+
+model User {
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  name                String?
+  passwordHash        String
+  createdAt           DateTime             @default(now())
+  operatorMemberships OperatorMembership[]
+  tenantMemberships   TenantMembership[]
+  sessions            Session[]
+  accounts            Account[]
+}
+
+model Account {
+  id                String @id @default(cuid())
+  userId            String
+  provider          String
+  providerAccountId String
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OperatorMembership {
+  id     String @id @default(cuid())
+  userId String
+  role   String
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, role])
+}
+
+model TenantMembership {
+  id       String @id @default(cuid())
+  userId   String
+  tenantId String
+  personId String?
+  role     String
+  user     User   @relation(fields: [userId], references: [id])
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([userId, tenantId, role])
+  @@index([tenantId])
+}
+
+model CustomerAccount {
+  id             String            @id @default(cuid())
+  customerNumber String            @unique
+  name           String
+  status         String
+  packageName    String
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  tenants        Tenant[]
+  contacts       CustomerContact[]
+  subscriptions  Subscription[]
+}
+
+model CustomerContact {
+  id         String          @id @default(cuid())
+  customerId String
+  name       String
+  email      String
+  role       String
+  customer   CustomerAccount @relation(fields: [customerId], references: [id])
+}
+
+model Subscription {
+  id           String          @id @default(cuid())
+  customerId   String
+  packageName  String
+  status       String
+  customer     CustomerAccount @relation(fields: [customerId], references: [id])
+  entitlements Entitlement[]
+}
+
+model Entitlement {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  key            String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id])
+
+  @@unique([subscriptionId, key])
+}
+
+model Tenant {
+  id                 String                  @id @default(cuid())
+  customerId         String
+  slug               String                  @unique
+  name               String
+  status             TenantStatus
+  memberCount        Int
+  profile            Json
+  templateKey        String?
+  templateVersion    Int?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  customer           CustomerAccount         @relation(fields: [customerId], references: [id])
+  organizationUnits  OrganizationUnit[]
+  tenantCapabilities TenantCapability[]
+  overrides          ConfigurationOverride[]
+  snapshots          ConfigurationSnapshot[]
+  onboardingPlans    OnboardingPlan[]
+  invitations        Invitation[]
+  auditEvents        AuditEvent[]
+  memberships        TenantMembership[]
+  roleDefinitions    RoleDefinition[]
+  roleAssignments    RoleAssignment[]
+  people             Person[]
+  affiliations       Affiliation[]
+
+  @@index([customerId, status])
+}
+
+model Organization {
+  id       String @id @default(cuid())
+  tenantId String
+  name     String
+
+  @@index([tenantId])
+}
+
+model OrganizationUnit {
+  id           String                 @id @default(cuid())
+  tenantId     String
+  parentId     String?
+  name         String
+  type         OrganizationUnitType
+  activityType String?
+  tenant       Tenant                 @relation(fields: [tenantId], references: [id])
+  parent       OrganizationUnit?      @relation("OrgTree", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  children     OrganizationUnit[]     @relation("OrgTree")
+
+  @@unique([tenantId, parentId, name])
+  @@index([tenantId, type])
+}
+
+model Affiliation {
+  id       String @id @default(cuid())
+  tenantId String
+  name     String
+  kind     String
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+}
+
+model Person {
+  id          String       @id @default(cuid())
+  tenantId    String
+  displayName String
+  email       String?
+  tenant      Tenant       @relation(fields: [tenantId], references: [id])
+  memberships Membership[]
+
+  @@unique([tenantId, email])
+}
+
+model Membership {
+  id           String  @id @default(cuid())
+  tenantId     String
+  personId     String
+  memberNumber String?
+  status       String
+  person       Person  @relation(fields: [personId], references: [id])
+
+  @@unique([tenantId, memberNumber])
+  @@index([tenantId])
+}
+
+model RoleDefinition {
+  id          String           @id @default(cuid())
+  tenantId    String
+  key         String
+  name        String
+  permissions String[]
+  tenant      Tenant           @relation(fields: [tenantId], references: [id])
+  assignments RoleAssignment[]
+
+  @@unique([tenantId, key])
+}
+
+model RoleAssignment {
+  id               String         @id @default(cuid())
+  tenantId         String
+  roleDefinitionId String
+  personId         String?
+  scopeType        String
+  scopeId          String?
+  validFrom        DateTime?
+  validTo          DateTime?
+  tenant           Tenant         @relation(fields: [tenantId], references: [id])
+  roleDefinition   RoleDefinition @relation(fields: [roleDefinitionId], references: [id])
+
+  @@index([tenantId])
+}
+
+model DelegationGrant {
+  id              String   @id @default(cuid())
+  tenantId        String
+  grantorPersonId String
+  granteePersonId String
+  permission      String
+  scopeType       String
+  scopeId         String?
+  validUntil      DateTime
+
+  @@index([tenantId])
+}
+
+model CapabilityDefinition {
+  id           String @id
+  name         String
+  category     String
+  version      String
+  description  String
+}
+
+model CapabilityDependency {
+  id                    String @id @default(cuid())
+  capabilityId          String
+  dependsOnCapabilityId String
+
+  @@unique([capabilityId, dependsOnCapabilityId])
+}
+
+model ConfigurationTemplate {
+  id       String                         @id @default(cuid())
+  key      String                         @unique
+  name     String
+  versions ConfigurationTemplateVersion[]
+}
+
+model ConfigurationTemplateVersion {
+  id           String                @id @default(cuid())
+  templateId   String
+  version      Int
+  notes        String
+  template     ConfigurationTemplate @relation(fields: [templateId], references: [id])
+  capabilities TemplateCapability[]
+
+  @@unique([templateId, version])
+}
+
+model TemplateCapability {
+  id                String                       @id @default(cuid())
+  templateVersionId String
+  capabilityId      String
+  status            String
+  templateVersion   ConfigurationTemplateVersion @relation(fields: [templateVersionId], references: [id])
+
+  @@unique([templateVersionId, capabilityId])
+}
+
+model TenantCapability {
+  id             String  @id @default(cuid())
+  tenantId       String
+  capabilityId   String
+  status         String
+  source         String
+  scopeOrgUnitId String?
+  reason         String
+  tenant         Tenant  @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, capabilityId, scopeOrgUnitId])
+  @@index([tenantId, status])
+}
+
+model ConfigurationOverride {
+  id           String   @id @default(cuid())
+  tenantId     String
+  capabilityId String
+  status       String
+  source       String
+  reason       String
+  createdAt    DateTime @default(now())
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+}
+
+model ConfigurationSnapshot {
+  id              String   @id @default(cuid())
+  tenantId        String
+  templateKey     String
+  templateVersion Int
+  resolved        Json
+  createdAt       DateTime @default(now())
+  tenant          Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+}
+
+model OnboardingPlan {
+  id       String           @id @default(cuid())
+  tenantId String
+  title    String
+  status   String
+  tenant   Tenant           @relation(fields: [tenantId], references: [id])
+  tasks    OnboardingTask[]
+
+  @@index([tenantId])
+}
+
+model OnboardingTask {
+  id              String               @id @default(cuid())
+  planId          String
+  title           String
+  description     String
+  status          OnboardingTaskStatus
+  responsibleRole String
+  required        Boolean
+  sortOrder       Int
+  effortMinutes   Int
+  dependencies    String[]
+  plan            OnboardingPlan       @relation(fields: [planId], references: [id])
+}
+
+model Invitation {
+  id        String   @id @default(cuid())
+  tenantId  String
+  email     String
+  role      String
+  status    String
+  token     String   @unique
+  createdAt DateTime @default(now())
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+}
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  tenantId    String?
+  actorUserId String?
+  type        String
+  message     String
+  metadata    Json
+  createdAt   DateTime @default(now())
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId, createdAt])
+}
+
+model OutboxEvent {
+  id          String    @id @default(cuid())
+  tenantId    String?
+  type        String
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([tenantId, processedAt])
+}
