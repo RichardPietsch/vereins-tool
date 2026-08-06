@@ -22,7 +22,7 @@ Compose startet danach:
 
 1. `db`: PostgreSQL 16 mit persistentem Volume `postgres-data`.
 2. `mailpit`: lokale Mailbox unter http://localhost:8025.
-3. `migrate`: wechselt mit `pnpm --dir packages/db run ...` in das DB-Paket, validiert das Prisma-Schema, generiert den Prisma Client mit Runtime-`DATABASE_URL`, führt Migration/Schema-Sync aus und legt idempotente Seeds an.
+3. `migrate`: wechselt mit `pnpm --dir packages/db run ...` in das DB-Paket, validiert das Prisma-Schema, generiert den Prisma Client mit Runtime-`DATABASE_URL`, synchronisiert im Prototyp das Schema per `prisma db push` und legt idempotente Seeds an.
 4. `web`: generiert den Prisma Client ebenfalls mit `pnpm --dir packages/db run prisma:generate` beim Start und startet die Next.js-App unter http://localhost:3000.
 
 Wichtige Einstiegsrouten:
@@ -71,6 +71,8 @@ docker compose up --force-recreate
 ```
 
 Der frühere Fehler `P1012: This line is invalid` entstand durch Ein-Zeilen-Blöcke im Prisma-Schema. Prisma erwartet die Eigenschaften von `datasource`, Enums und Models als einzelne Schemazeilen. Das Schema ist nun im regulären Prisma-Format aufgebaut; `migrate` prüft es vor der Client-Generierung explizit. Bei einem Checkout, der noch den alten Fehler zeigt, zuerst sicherstellen, dass die aktuelle Version von `packages/db/prisma/schema.prisma` vorliegt, und anschließend den No-Cache-Neubau ausführen.
+
+Der Prototyp enthält noch keine eingecheckte initiale SQL-Migration. Deshalb verwendet `pnpm db:migrate` derzeit bewusst `prisma db push`: Ein leeres PostgreSQL erhält damit vor dem Seed garantiert alle Tabellen. `prisma migrate deploy` allein meldet ohne vorhandene Migrationsdateien Erfolg, erzeugt aber keine Tabellen und führte zuvor beim Seed zum Fehler `P2021`. Vor einem produktiven Deployment wird aus dem stabilisierten Schema eine initiale, geprüfte SQL-Migration erzeugt und `db:migrate` auf `prisma migrate deploy` umgestellt.
 
 ## Lokale Entwicklung ohne Docker
 
