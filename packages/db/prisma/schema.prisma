@@ -1,4 +1,7 @@
-generator client { provider = "prisma-client-js" }
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
 datasource db { provider = "postgresql" url = env("DATABASE_URL") }
 enum TenantStatus { DRAFT PRECONFIGURING READY_FOR_INVITATION INVITED ONBOARDING ACTIVE SUSPENDED ARCHIVED }
 enum OrganizationUnitType { ROOT BOARD OFFICE SECTION TEAM GROUP PROJECT LOCATION }
@@ -14,7 +17,7 @@ model Subscription { id String @id @default(cuid()) customerId String packageNam
 model Entitlement { id String @id @default(cuid()) subscriptionId String key String subscription Subscription @relation(fields:[subscriptionId],references:[id]) @@unique([subscriptionId,key]) }
 model Tenant { id String @id @default(cuid()) customerId String slug String @unique name String status TenantStatus memberCount Int profile Json templateKey String? templateVersion Int? createdAt DateTime @default(now()) updatedAt DateTime @updatedAt customer CustomerAccount @relation(fields:[customerId],references:[id]) organizationUnits OrganizationUnit[] tenantCapabilities TenantCapability[] overrides ConfigurationOverride[] snapshots ConfigurationSnapshot[] onboardingPlans OnboardingPlan[] invitations Invitation[] auditEvents AuditEvent[] memberships TenantMembership[] roleDefinitions RoleDefinition[] roleAssignments RoleAssignment[] people Person[] affiliations Affiliation[] @@index([customerId,status]) }
 model Organization { id String @id @default(cuid()) tenantId String name String }
-model OrganizationUnit { id String @id @default(cuid()) tenantId String parentId String? name String type OrganizationUnitType activityType String? tenant Tenant @relation(fields:[tenantId],references:[id]) parent OrganizationUnit? @relation("OrgTree",fields:[parentId],references:[id]) children OrganizationUnit[] @relation("OrgTree") @@unique([tenantId,parentId,name]) @@index([tenantId,type]) }
+model OrganizationUnit { id String @id @default(cuid()) tenantId String parentId String? name String type OrganizationUnitType activityType String? tenant Tenant @relation(fields:[tenantId],references:[id]) parent OrganizationUnit? @relation("OrgTree",fields:[parentId],references:[id],onDelete:Restrict,onUpdate:NoAction) children OrganizationUnit[] @relation("OrgTree") @@unique([tenantId,parentId,name]) @@index([tenantId,type]) }
 model Affiliation { id String @id @default(cuid()) tenantId String name String kind String tenant Tenant @relation(fields:[tenantId],references:[id]) }
 model Person { id String @id @default(cuid()) tenantId String displayName String email String? tenant Tenant @relation(fields:[tenantId],references:[id]) memberships Membership[] @@unique([tenantId,email]) }
 model Membership { id String @id @default(cuid()) tenantId String personId String memberNumber String? status String person Person @relation(fields:[personId],references:[id]) @@unique([tenantId,memberNumber]) }
