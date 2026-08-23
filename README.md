@@ -1,6 +1,6 @@
 # Vereinsplattform Prototyp
 
-Mandantenfähige SaaS-Grundlage als modularer Monolith mit Betreiber-Control-Plane (`/control`) und Vereins-/Tenant-Plane (`/app/[tenantSlug]`). Die Produktquelldokumente `docs/product/personas.md`, `docs/product/user-stories.md` und `docs/product/prototype-flows.md` waren im leeren Repository nicht vorhanden und müssen fachlich ergänzt werden.
+Mandantenfähige SaaS-Grundlage als modularer Monolith mit Betreiber-Control-Plane (`/control`) und Vereins-/Tenant-Plane (`/app/[tenantSlug]`). Die Produktquelldokumente `docs/product/personas.md`, `docs/product/user-stories.md` und `docs/product/prototype-flows.md` waren im leeren Repository nicht vorhanden und müssen fachlich ergänzt werden. Die aus dem ursprünglichen Scaffold rekonstruierte Scope-Bewertung, der heutige Funktionsumfang und die priorisierte Weiterentwicklung sind nun separat dokumentiert.
 
 ## Stack und Versionen
 
@@ -42,6 +42,12 @@ Alle nutzen ausschließlich lokal dokumentierte Demo-Passwörter: `DemoPasswort!
 - `/app/tsv-vielfalt/onboarding` vorbereitetes Onboarding
 - `/app/tsv-vielfalt/dashboard?scope=shooting|swimming|dance` dynamisches Dashboard
 - `/app/tsv-vielfalt/features` alle Funktionen mit Gründen
+
+## Produkt- und Entwicklungsstand
+
+- [`docs/product/scope-assessment.md`](docs/product/scope-assessment.md): rekonstruierter Ausgangsauftrag und Gap-Analyse
+- [`docs/development/current-capabilities.md`](docs/development/current-capabilities.md): belastbarer Ist-Funktionsumfang und bewusste Grenzen
+- [`docs/development/roadmap.md`](docs/development/roadmap.md): priorisierte Entwicklungsroadmap mit Abnahmekriterien
 
 ## Befehle
 

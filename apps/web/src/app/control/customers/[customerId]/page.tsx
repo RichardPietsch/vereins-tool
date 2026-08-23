@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { prisma } from "@vereins-tool/db";
 export default async function Detail({
   params,
@@ -6,7 +7,7 @@ export default async function Detail({
   params: Promise<{ customerId: string }>;
 }) {
   const { customerId } = await params;
-  const c = await prisma.customerAccount.findUniqueOrThrow({
+  const c = await prisma.customerAccount.findUnique({
     where: { id: customerId },
     include: {
       tenants: true,
@@ -14,6 +15,8 @@ export default async function Detail({
       subscriptions: { include: { entitlements: true } },
     },
   });
+  if (!c) notFound();
+
   return (
     <section>
       <h1 className="text-2xl font-bold">{c.name}</h1>

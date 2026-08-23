@@ -56,4 +56,53 @@ describe("domain prototype", () => {
       50,
     );
   });
+
+  it("blocks a capability when its requested dependency is not entitled", () => {
+    const decisions = resolveCapabilities({
+      profile: {
+        activityTypes: [],
+        purposeCategories: [],
+        isMultiSection: false,
+        memberCount: 20,
+        priorities: [],
+      },
+      entitlements: ["funding"],
+      templateEnabled: ["core.tasks", "funding.radar"],
+      templateRecommended: [],
+      operatorEnabled: [],
+      clubEnabled: [],
+    });
+
+    expect(
+      decisions.find((item) => item.capabilityId === "core.tasks")?.status,
+    ).toBe("NOT_ENTITLED");
+    expect(
+      decisions.find((item) => item.capabilityId === "funding.radar")?.status,
+    ).toBe("BLOCKED");
+  });
+
+  it("propagates an operator lock to dependent capabilities", () => {
+    const decisions = resolveCapabilities({
+      profile: {
+        activityTypes: [],
+        purposeCategories: [],
+        isMultiSection: false,
+        memberCount: 20,
+        priorities: [],
+      },
+      entitlements: ["core", "events"],
+      templateEnabled: ["core.tasks", "core.calendar", "events.planning"],
+      templateRecommended: [],
+      operatorEnabled: [],
+      clubEnabled: [],
+      operatorDisabled: ["core.tasks"],
+    });
+
+    expect(
+      decisions.find((item) => item.capabilityId === "core.tasks")?.status,
+    ).toBe("LOCKED");
+    expect(
+      decisions.find((item) => item.capabilityId === "events.planning")?.status,
+    ).toBe("BLOCKED");
+  });
 });

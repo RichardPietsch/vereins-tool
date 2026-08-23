@@ -1,7 +1,27 @@
 import Link from "next/link";
 import { prisma } from "@vereins-tool/db";
-export default async function Customers() {
+
+export default async function Customers({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const query = q?.trim() ?? "";
   const customers = await prisma.customerAccount.findMany({
+    where: query
+      ? {
+          OR: [
+            { name: { contains: query, mode: "insensitive" } },
+            { customerNumber: { contains: query, mode: "insensitive" } },
+            {
+              tenants: {
+                some: { name: { contains: query, mode: "insensitive" } },
+              },
+            },
+          ],
+        }
+      : undefined,
     include: {
       tenants: {
         include: {
@@ -21,7 +41,29 @@ export default async function Customers() {
           Neuen Kunden anlegen
         </Link>
       </div>
-      <input className="input my-4" placeholder="Suchen und filtern (Demo)" />
+      <form className="my-4 flex max-w-xl gap-2" role="search">
+        <label className="sr-only" htmlFor="customer-search">
+          Kunden suchen
+        </label>
+        <input
+          className="input"
+          defaultValue={query}
+          id="customer-search"
+          name="q"
+          placeholder="Name, Nummer oder Verein suchen"
+        />
+        <button className="btn">Suchen</button>
+        {query && (
+          <Link className="btn" href="/control/customers">
+            Zurücksetzen
+          </Link>
+        )}
+      </form>
+      {customers.length === 0 && (
+        <p className="mb-4 rounded-lg bg-amber-50 p-3 text-amber-900">
+          Keine Kunden für „{query}“ gefunden.
+        </p>
+      )}
       <div className="overflow-hidden rounded-xl border bg-white">
         <table className="w-full text-sm">
           <thead className="bg-slate-200 text-left">

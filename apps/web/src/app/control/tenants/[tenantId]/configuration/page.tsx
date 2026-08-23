@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { prisma } from "@vereins-tool/db";
 import { inviteAction } from "@/lib/actions";
 export default async function Config({
@@ -7,7 +8,7 @@ export default async function Config({
   params: Promise<{ tenantId: string }>;
 }) {
   const { tenantId } = await params;
-  const t = await prisma.tenant.findUniqueOrThrow({
+  const t = await prisma.tenant.findUnique({
     where: { id: tenantId },
     include: {
       organizationUnits: true,
@@ -15,12 +16,14 @@ export default async function Config({
       auditEvents: { orderBy: { createdAt: "desc" }, take: 10 },
     },
   });
+  if (!t) notFound();
+
   return (
     <section>
       <h1 className="text-2xl font-bold">Tenant-Konfiguration: {t.name}</h1>
       <div className="mt-4 flex gap-3">
         <Link className="btn" href={`/control/tenants/${t.id}/preview`}>
-          Vorschau als Vereinsadministrator
+          Sichere Vereinsansicht öffnen
         </Link>
         <form action={inviteAction}>
           <input type="hidden" name="tenantId" value={t.id} />

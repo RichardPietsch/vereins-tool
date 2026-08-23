@@ -7,9 +7,11 @@ import {
 } from "@vereins-tool/domain";
 import { auth } from "./auth";
 
-export async function requireUser() {
+export async function requireUser(redirectTo = "/") {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) {
+    redirect(`/login?callbackUrl=${encodeURIComponent(redirectTo)}`);
+  }
 
   return session.user as {
     id: string;
@@ -19,7 +21,7 @@ export async function requireUser() {
 }
 
 export async function requireOperator() {
-  const user = await requireUser();
+  const user = await requireUser("/control/customers");
   const memberships = await prisma.operatorMembership.findMany({
     where: { userId: user.id },
   });
@@ -37,14 +39,31 @@ export async function requireTenantManager() {
 }
 
 export async function requireTenantBySlug(slug: string) {
-  const user = await requireUser();
+  const user = await requireUser(`/app/${slug}/dashboard`);
   const tenant = await prisma.tenant.findUnique({
     where: { slug },
     include: { memberships: { where: { userId: user.id } } },
   });
-  if (!tenant || tenant.memberships.length === 0) notFound();
+  if (!tenant) notFound();
 
-  return { user, tenant, role: tenant.memberships[0]!.role };
+  const membership = tenant.memberships[0];
+  if (membership) return { user, tenant, role: membership.role };
+
+  // Betreiber erhalten keinen Tenant-Kontext. Ein Wechsel in die
+  // Vereinsansicht führt ausschließlich in die getrennte, sichere Vorschau.
+  const operatorMemberships = await prisma.operatorMembership.findMany({
+    where: { userId: user.id },
+    select: { role: true },
+  });
+  if (
+    canUseControlPlane(
+      operatorMemberships.map((operatorMembership) => operatorMembership.role),
+    )
+  ) {
+    redirect(`/control/tenants/${tenant.id}/preview?from=tenant`);
+  }
+
+  notFound();
 }
 
 export async function requireOnboardingManagerBySlug(slug: string) {

@@ -28,16 +28,50 @@ export type CapabilityDecision = {
 export function resolveCapabilities(
   input: CapabilityInput,
 ): CapabilityDecision[] {
-  const enabled = new Set([
+  const requestedEnabled = new Set([
     ...input.templateEnabled,
     ...input.operatorEnabled,
     ...input.clubEnabled,
   ]);
   const disabled = new Set(input.operatorDisabled ?? []);
   const entitled = new Set(input.entitlements);
+  const effectivelyEnabled = new Set(
+    capabilityCatalog
+      .filter(
+        (capability) =>
+          requestedEnabled.has(capability.id) &&
+          !disabled.has(capability.id) &&
+          (capability.entitlements ?? []).every((entitlement) =>
+            entitled.has(entitlement),
+          ),
+      )
+      .map((capability) => capability.id),
+  );
+
+  // Abhängigkeiten müssen selbst wirksam aktiv sein. Die Fixpunkt-Berechnung
+  // verhindert, dass eine nur angeforderte, aber gesperrte oder nicht
+  // berechtigte Capability ihre abhängigen Module fälschlich freischaltet.
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const capability of capabilityCatalog) {
+      if (
+        effectivelyEnabled.has(capability.id) &&
+        (capability.dependencies ?? []).some(
+          (dependency) => !effectivelyEnabled.has(dependency),
+        )
+      ) {
+        effectivelyEnabled.delete(capability.id);
+        changed = true;
+      }
+    }
+  }
+
   return capabilityCatalog.map((c) => {
     const missingEnt = (c.entitlements ?? []).filter((e) => !entitled.has(e));
-    const missingDeps = (c.dependencies ?? []).filter((d) => !enabled.has(d));
+    const missingDeps = (c.dependencies ?? []).filter(
+      (dependency) => !effectivelyEnabled.has(dependency),
+    );
     const matches = (c.recommendedFor ?? []).some(
       (r) =>
         input.profile.activityTypes.includes(r) ||
@@ -58,7 +92,7 @@ export function resolveCapabilities(
     } else if (missingDeps.length) {
       status = "BLOCKED";
       reason = `Fehlende Abhängigkeiten: ${missingDeps.join(", ")}`;
-    } else if (enabled.has(c.id)) {
+    } else if (effectivelyEnabled.has(c.id)) {
       status = "ENABLED";
       source = input.operatorEnabled.includes(c.id)
         ? "Betreiber-Vorkonfiguration"
