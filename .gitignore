@@ -1,6 +1,16 @@
 node_modules
 .next
 .env
+<<<<<<< ours
+<<<<<<< ours
+=======
+.env.*
+!.env.example
+>>>>>>> theirs
+=======
+.env.*
+!.env.example
+>>>>>>> theirs
 coverage
 playwright-report
 test-results

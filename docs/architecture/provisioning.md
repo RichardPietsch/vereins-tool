@@ -7,6 +7,14 @@ Die Plattform ist ein modularer Monolith mit zwei Oberflächen: Betreiber-Contro
 Der initiale Prototyp synchronisiert das validierte Prisma-Schema vor dem Seed mit `prisma db push`. Das ist erforderlich, solange noch keine initiale SQL-Migration eingecheckt ist: `prisma migrate deploy` beendet sich ohne Migrationsdateien erfolgreich, erzeugt in einer leeren Datenbank aber keine Tabellen. Die Compose-Reihenfolge lautet deshalb Schema validieren, Prisma Client generieren, Schema synchronisieren und zuletzt idempotent seeden. Vor dem ersten produktiven Deployment wird eine geprüfte Baseline-Migration erzeugt und der Lauf auf ausschließlich `prisma migrate deploy` umgestellt.
 
 ## Datenmodell / Mermaid
+<<<<<<< ours
+<<<<<<< ours
+=======
+
+>>>>>>> theirs
+=======
+
+>>>>>>> theirs
 ```mermaid
 erDiagram
   CustomerAccount ||--o{ Tenant : owns

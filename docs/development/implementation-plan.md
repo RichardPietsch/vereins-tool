@@ -1,4 +1,12 @@
 # Implementierungsplan
+<<<<<<< ours
+<<<<<<< ours
+=======
+
+>>>>>>> theirs
+=======
+
+>>>>>>> theirs
 1. Leeres Repository analysieren und fehlende Produktdokumente dokumentieren.
 2. pnpm-Workspace mit Next.js-Webapp, Domain-, DB-, UI- und Config-Paketen anlegen.
 3. Docker Compose mit PostgreSQL, Migration, Web und Mailpit bereitstellen.

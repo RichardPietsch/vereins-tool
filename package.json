@@ -1,1 +1,44 @@
+<<<<<<< ours
+<<<<<<< ours
 {"name":"vereins-tool","private":true,"packageManager":"pnpm@9.15.4","engines":{"node":"22.x"},"scripts":{"dev":"pnpm --filter @vereins-tool/web dev","build":"pnpm -r build","lint":"pnpm -r lint","typecheck":"pnpm -r typecheck","test":"pnpm -r test","test:e2e":"playwright test","db:migrate":"pnpm --filter @vereins-tool/db db:migrate","db:seed":"pnpm --filter @vereins-tool/db db:seed","db:reset":"pnpm --filter @vereins-tool/db db:reset","format":"prettier --write .","format:check":"prettier --check ."},"devDependencies":{"@playwright/test":"^1.54.2","@types/node":"^22.13.14","eslint":"^9.33.0","prettier":"^3.6.2","typescript":"^5.9.2","vitest":"^3.2.4"},"dependencies":{"zod":"^3.25.76"}}
+=======
+=======
+>>>>>>> theirs
+{
+  "name": "vereins-tool",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @vereins-tool/web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "playwright test",
+    "db:migrate": "pnpm --filter @vereins-tool/db db:migrate",
+    "db:seed": "pnpm --filter @vereins-tool/db db:seed",
+    "db:reset": "pnpm --filter @vereins-tool/db db:reset",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.33.0",
+    "@playwright/test": "^1.54.2",
+    "@types/node": "^22.13.14",
+    "eslint": "^9.33.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.39.1",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  }
+}
+<<<<<<< ours
+>>>>>>> theirs
+=======
+>>>>>>> theirs

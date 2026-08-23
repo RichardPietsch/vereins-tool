@@ -1,1 +1,23 @@
+<<<<<<< ours
+<<<<<<< ours
 {"compilerOptions":{"target":"ES2022","module":"NodeNext","moduleResolution":"NodeNext","strict":true,"esModuleInterop":true,"skipLibCheck":true,"declaration":true,"outDir":"dist"},"include":["src/**/*.ts"]}
+=======
+=======
+>>>>>>> theirs
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "outDir": "dist"
+  },
+  "include": ["src/**/*.ts"]
+}
+<<<<<<< ours
+>>>>>>> theirs
+=======
+>>>>>>> theirs

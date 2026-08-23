@@ -9,7 +9,22 @@ jobs:
     services:
       postgres:
         image: postgres:16-alpine
+<<<<<<< ours
+<<<<<<< ours
         env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: vereins_tool }
+=======
+=======
+>>>>>>> theirs
+        env:
+          {
+            POSTGRES_USER: postgres,
+            POSTGRES_PASSWORD: postgres,
+            POSTGRES_DB: vereins_tool,
+          }
+<<<<<<< ours
+>>>>>>> theirs
+=======
+>>>>>>> theirs
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres -d vereins_tool" --health-interval 5s --health-timeout 5s --health-retries 20
@@ -22,8 +37,20 @@ jobs:
       - uses: pnpm/action-setup@v4
         with: { version: 9.15.4 }
       - uses: actions/setup-node@v4
+<<<<<<< ours
+<<<<<<< ours
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+=======
+        with: { node-version: 22 }
+      # TODO: switch back to --frozen-lockfile as soon as pnpm-lock.yaml is committed.
+      - run: pnpm install --no-frozen-lockfile
+>>>>>>> theirs
+=======
+        with: { node-version: 22 }
+      # TODO: switch back to --frozen-lockfile as soon as pnpm-lock.yaml is committed.
+      - run: pnpm install --no-frozen-lockfile
+>>>>>>> theirs
       - run: pnpm db:migrate
       - run: pnpm db:seed
       - run: pnpm lint

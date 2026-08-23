@@ -1,1 +1,29 @@
+<<<<<<< ours
+<<<<<<< ours
 {"name":"@vereins-tool/domain","version":"0.1.0","type":"module","main":"src/index.ts","scripts":{"build":"tsc -p tsconfig.json","lint":"eslint src --max-warnings=0","typecheck":"tsc -p tsconfig.json --noEmit","test":"vitest run"},"dependencies":{"zod":"^3.25.76"},"devDependencies":{"typescript":"^5.9.2","vitest":"^3.2.4"}}
+=======
+=======
+>>>>>>> theirs
+{
+  "name": "@vereins-tool/domain",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src --max-warnings=0",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
+<<<<<<< ours
+>>>>>>> theirs
+=======
+>>>>>>> theirs
