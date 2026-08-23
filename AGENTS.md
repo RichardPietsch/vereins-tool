@@ -1,4 +1,5 @@
 # AGENTS.md
+
 - Vor Änderungen bestehende Architektur- und Produktdokumente lesen.
 - Multi-Tenant-Grenzen niemals umgehen; keine ungescopten tenantbezogenen Datenbankabfragen.
 - Domänenlogik nicht in UI-Komponenten ablegen; `packages/domain` darf nicht von Next.js abhängen.

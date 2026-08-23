@@ -1,1 +1,1 @@
-export const packageName='@vereins-tool/config';
+export const packageName = "@vereins-tool/config";

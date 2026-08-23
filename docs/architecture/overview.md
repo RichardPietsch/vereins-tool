@@ -3,6 +3,7 @@
 Die Plattform ist ein modularer Monolith mit zwei Oberflächen: Betreiber-Control-Plane und Tenant-Plane. Tenant-Daten besitzen `tenantId`; serverseitige Guards ermitteln Tenant-Kontext aus Session, Route und Mitgliedschaft. Betreiber sehen standardmäßig Metadaten, keine Vereinsinhalte. Capabilities werden deterministisch aus Profil, Entitlements, Vorlage und Overrides aufgelöst. Kritische Änderungen erzeugen Audit Events und vorbereitete Outbox Events. Demo-Regeln sind fachlich zu validieren.
 
 ## Datenmodell / Mermaid
+
 ```mermaid
 erDiagram
   CustomerAccount ||--o{ Tenant : owns

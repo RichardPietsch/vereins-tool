@@ -1,23 +1,59 @@
 services:
   db:
     image: postgres:16-alpine
-    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: vereins_tool }
+    environment:
+      {
+        POSTGRES_USER: postgres,
+        POSTGRES_PASSWORD: postgres,
+        POSTGRES_DB: vereins_tool,
+      }
     ports: ["5432:5432"]
     volumes: ["postgres-data:/var/lib/postgresql/data"]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d vereins_tool"], interval: 5s, timeout: 5s, retries: 20 }
+    healthcheck:
+      {
+        test: ["CMD-SHELL", "pg_isready -U postgres -d vereins_tool"],
+        interval: 5s,
+        timeout: 5s,
+        retries: 20,
+      }
   mailpit:
     image: axllent/mailpit:v1.20
     ports: ["8025:8025", "1025:1025"]
   migrate:
     build: .
-    command: sh -c "pnpm --dir packages/db run prisma:validate && pnpm --dir packages/db run prisma:generate && pnpm --dir packages/db run db:migrate && pnpm --dir packages/db run db:seed"
-    environment: { DATABASE_URL: postgresql://postgres:postgres@db:5432/vereins_tool?schema=public }
+    command: sh -c "pnpm --dir packages/db run prisma:validate && pnpm --dir packages/db run db:migrate && pnpm --dir packages/db run db:seed"
+    environment:
+      {
+        DATABASE_URL: postgresql://postgres:postgres@db:5432/vereins_tool?schema=public,
+      }
     depends_on: { db: { condition: service_healthy } }
   web:
     build: .
-    command: sh -c "pnpm --dir packages/db run prisma:generate && pnpm dev"
-    environment: { DATABASE_URL: postgresql://postgres:postgres@db:5432/vereins_tool?schema=public, AUTH_SECRET: dev-only-change-me, AUTH_URL: http://localhost:3000, CHOKIDAR_USEPOLLING: "true", WATCHPACK_POLLING: "true" }
+    environment:
+      {
+        DATABASE_URL: postgresql://postgres:postgres@db:5432/vereins_tool?schema=public,
+        AUTH_SECRET: dev-only-change-me,
+        AUTH_URL: http://localhost:3000,
+        MAILPIT_SMTP_HOST: mailpit,
+        MAILPIT_SMTP_PORT: "1025",
+      }
     ports: ["3000:3000"]
-    volumes: [".:/app", "/app/node_modules"]
-    depends_on: { db: { condition: service_healthy }, migrate: { condition: service_completed_successfully }, mailpit: { condition: service_started } }
+    depends_on:
+      {
+        db: { condition: service_healthy },
+        migrate: { condition: service_completed_successfully },
+        mailpit: { condition: service_started },
+      }
+    healthcheck:
+      {
+        test:
+          [
+            "CMD-SHELL",
+            "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1",
+          ],
+        interval: 10s,
+        timeout: 5s,
+        retries: 12,
+        start_period: 20s,
+      }
 volumes: { postgres-data: {} }

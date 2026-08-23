@@ -1,2 +1,59 @@
-import {describe,expect,it} from 'vitest';import {resolveCapabilities,canTransitionTenantStatus,canAccessTenant,onboardingProgress,getTemplate} from '../index.js';
-describe('domain prototype',()=>{it('resolves dependencies and entitlements explainably',()=>{const t=getTemplate('multi-section-sports-club');const r=resolveCapabilities({profile:{activityTypes:['shooting','swimming','dance'],purposeCategories:['multi-section'],isMultiSection:true,memberCount:620,priorities:['youth']},entitlements:['core','sports','shooting','swimming','dance','youth','events'],templateEnabled:t.enabled,templateRecommended:t.recommended,operatorEnabled:['shooting.check-in','shooting.training-log','swimming.badges','dance.groups','youth.safeguarding'],clubEnabled:[]});expect(r.find(x=>x.capabilityId==='shooting.training-log')?.status).toBe('ENABLED');expect(r.find(x=>x.capabilityId==='funding.radar')?.status).toBe('NOT_ENTITLED')});it('validates tenant transitions and tenant filtering',()=>{expect(canTransitionTenantStatus('READY_FOR_INVITATION','INVITED')).toBe(true);expect(canTransitionTenantStatus('ACTIVE','DRAFT')).toBe(false);expect(canAccessTenant(['a'],'b')).toBe(false)});it('calculates onboarding progress',()=>{expect(onboardingProgress([{status:'DONE'},{status:'OPEN'}])).toBe(50)})});
+import { describe, expect, it } from "vitest";
+import {
+  resolveCapabilities,
+  canTransitionTenantStatus,
+  canAccessTenant,
+  onboardingProgress,
+  getTemplate,
+} from "../index.js";
+describe("domain prototype", () => {
+  it("resolves dependencies and entitlements explainably", () => {
+    const t = getTemplate("multi-section-sports-club");
+    const r = resolveCapabilities({
+      profile: {
+        activityTypes: ["shooting", "swimming", "dance"],
+        purposeCategories: ["multi-section"],
+        isMultiSection: true,
+        memberCount: 620,
+        priorities: ["youth"],
+      },
+      entitlements: [
+        "core",
+        "sports",
+        "shooting",
+        "swimming",
+        "dance",
+        "youth",
+        "events",
+      ],
+      templateEnabled: t.enabled,
+      templateRecommended: t.recommended,
+      operatorEnabled: [
+        "shooting.check-in",
+        "shooting.training-log",
+        "swimming.badges",
+        "dance.groups",
+        "youth.safeguarding",
+      ],
+      clubEnabled: [],
+    });
+    expect(
+      r.find((x) => x.capabilityId === "shooting.training-log")?.status,
+    ).toBe("ENABLED");
+    expect(r.find((x) => x.capabilityId === "funding.radar")?.status).toBe(
+      "NOT_ENTITLED",
+    );
+  });
+  it("validates tenant transitions and tenant filtering", () => {
+    expect(canTransitionTenantStatus("READY_FOR_INVITATION", "INVITED")).toBe(
+      true,
+    );
+    expect(canTransitionTenantStatus("ACTIVE", "DRAFT")).toBe(false);
+    expect(canAccessTenant(["a"], "b")).toBe(false);
+  });
+  it("calculates onboarding progress", () => {
+    expect(onboardingProgress([{ status: "DONE" }, { status: "OPEN" }])).toBe(
+      50,
+    );
+  });
+});

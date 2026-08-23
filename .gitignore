@@ -1,5 +1,8 @@
 node_modules
+.pnpm-store
 .next
+dist
+*.tsbuildinfo
 .env
 coverage
 playwright-report

@@ -22,8 +22,9 @@ Compose startet danach:
 
 1. `db`: PostgreSQL 16 mit persistentem Volume `postgres-data`.
 2. `mailpit`: lokale Mailbox unter http://localhost:8025.
-3. `migrate`: wechselt mit `pnpm --dir packages/db run ...` in das DB-Paket, validiert das Prisma-Schema, generiert den Prisma Client mit Runtime-`DATABASE_URL`, synchronisiert im Prototyp das Schema per `prisma db push` und legt idempotente Seeds an.
-4. `web`: generiert den Prisma Client ebenfalls mit `pnpm --dir packages/db run prisma:generate` beim Start und startet die Next.js-App unter http://localhost:3000.
+3. Das gemeinsame Anwendungsimage installiert die exakt im Lockfile festgehaltenen Abhängigkeiten, generiert den Prisma Client und baut Next.js.
+4. `migrate`: validiert das Prisma-Schema, synchronisiert es im Prototyp per `prisma db push` und legt idempotente Seeds an.
+5. `web`: startet nach erfolgreichem Abschluss von `migrate` den bereits gebauten Next.js-Server unter http://localhost:3000. Zur Laufzeit wird kein Prisma CLI mehr ausgeführt.
 
 Wichtige Einstiegsrouten:
 
@@ -58,7 +59,9 @@ Container stoppen und lokale Demo-Datenbank löschen:
 docker compose down -v
 ```
 
-Nach Änderungen am Dockerfile oder an Abhängigkeiten neu bauen. Wenn vorher ein anonymer `node_modules`-Volume mit einem defekten Prisma-Client entstanden ist, lösche die Container/Volumes einmalig mit `docker compose down -v` und baue danach neu:
+Der Web-Container läuft vollständig aus dem gebauten Image. Es gibt bewusst keinen Quellcode- oder `node_modules`-Bind-Mount, der paketlokale pnpm-Abhängigkeiten verdecken könnte.
+
+Nach Quellcode-, Dockerfile- oder Abhängigkeitsänderungen die Images neu bauen. Wenn ein älterer Checkout Dependency-Volumes angelegt hat, lösche diese einmalig mit `docker compose down -v` und baue danach neu:
 
 ```bash
 docker compose build --no-cache web migrate
