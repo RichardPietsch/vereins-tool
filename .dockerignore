@@ -2,15 +2,3 @@ node_modules
 .next
 .git
 coverage
-<<<<<<< ours
-<<<<<<< ours
-=======
-.env
-.env.*
-!.env.example
->>>>>>> theirs
-=======
-.env
-.env.*
-!.env.example
->>>>>>> theirs

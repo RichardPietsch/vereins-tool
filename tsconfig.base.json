@@ -1,9 +1,1 @@
-<<<<<<< ours
-<<<<<<< ours
 {"compilerOptions":{"strict":true,"skipLibCheck":true}}
-=======
-{ "compilerOptions": { "strict": true, "skipLibCheck": true } }
->>>>>>> theirs
-=======
-{ "compilerOptions": { "strict": true, "skipLibCheck": true } }
->>>>>>> theirs

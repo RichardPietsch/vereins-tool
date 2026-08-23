@@ -7,15 +7,7 @@
     "build": "tsc -p tsconfig.json",
     "lint": "eslint src prisma --max-warnings=0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-<<<<<<< ours
-<<<<<<< ours
     "test": "vitest run",
-=======
-    "test": "vitest run --passWithNoTests",
->>>>>>> theirs
-=======
-    "test": "vitest run --passWithNoTests",
->>>>>>> theirs
     "prisma:validate": "prisma validate --schema prisma/schema.prisma",
     "prisma:generate": "prisma generate --schema prisma/schema.prisma",
     "db:migrate": "prisma db push --skip-generate --schema prisma/schema.prisma",
